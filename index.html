@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>SciExplora by Mr. Zaafouri Labs</title>
+    <style>
+        * { margin:0; padding:0; box-sizing:border-box; }
+        body {
+            background: #0A0E21;
+            color: white;
+            font-family: 'Segoe UI', Roboto, sans-serif;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            user-select: none;
+        }
+        header {
+            background: #0D1B2A;
+            padding: 12px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+        .logo { display: flex; align-items: center; gap: 8px; }
+        .logo-icon { color: #1E88E5; font-size: 24px; }
+        .logo-text { font-size: 20px; font-weight: bold; }
+        .header-actions { display: flex; gap: 8px; }
+        .icon-btn { background: none; border: none; color: white; font-size: 22px; cursor: pointer; }
+
+        main {
+            flex: 1;
+            overflow-y: auto;
+            padding: 16px;
+        }
+        .screen { display: none; }
+        .screen.active { display: block; }
+
+        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 16px; }
+        .card {
+            background: #1B2838;
+            border-radius: 16px;
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+        }
+        .card .icon { font-size: 32px; margin-bottom: 8px; }
+        .card .title { font-size: 16px; }
+        .progress-bar {
+            height: 4px;
+            background: #ffffff22;
+            border-radius: 2px;
+            margin-top: 8px;
+        }
+        .progress-fill {
+            height: 100%;
+            border-radius: 2px;
+            width: 0%;
+        }
+        .physics { color: #1E88E5; } .physics .progress-fill { background: #1E88E5; width: 40%; }
+        .chemistry { color: #43A047; } .chemistry .progress-fill { background: #43A047; width: 60%; }
+        .biology { color: #FB8C00; } .biology .progress-fill { background: #FB8C00; width: 20%; }
+        .maths { color: #8E24AA; } .maths .progress-fill { background: #8E24AA; width: 80%; }
+
+        .path-item {
+            background: #1B2838;
+            border-radius: 12px;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            padding: 12px;
+            gap: 12px;
+            cursor: pointer;
+        }
+        .level-badge {
+            width: 36px; height: 36px;
+            border-radius: 50%;
+            background: #1E88E5;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+        .locked .level-badge { background: #555; }
+        .locked .lock-icon { font-size: 16px; }
+        .path-title { flex: 1; }
+
+        .profile-header { display: flex; align-items: center; gap: 16px; margin-bottom: 24px; }
+        .avatar {
+            width: 64px; height: 64px;
+            border-radius: 50%;
+            background: #1E88E5;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+        }
+        .gauges { display: flex; justify-content: space-around; margin-top: 16px; }
+        .gauge {
+            width: 60px; height: 60px;
+            border-radius: 50%;
+            border: 6px solid #ffffff22;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 13px;
+            position: relative;
+        }
+
+        nav {
+            background: #0D1B2A;
+            display: flex;
+            padding: 8px 0;
+            position: sticky;
+            bottom: 0;
+        }
+        .nav-item {
+            flex: 1;
+            text-align: center;
+            color: #ffffff88;
+            padding: 8px 0;
+            cursor: pointer;
+            font-size: 12px;
+        }
+        .nav-item.active { color: #1E88E5; }
+        .nav-item .nav-icon { font-size: 20px; display: block; margin-bottom: 4px; }
+
+        .modal {
+            display: none;
+            position: fixed;
+            bottom: 0;
+            left: 0; right: 0;
+            background: #0D1B2A;
+            padding: 16px;
+            border-radius: 20px 20px 0 0;
+            z-index: 100;
+        }
+        .modal.active { display: block; }
+        .modal-item {
+            padding: 12px;
+            cursor: pointer;
+            border-radius: 8px;
+        }
+        .modal-item:hover { background: #1B2838; }
+
+        .branding {
+            text-align: center;
+            margin-top: 32px;
+            color: #ffffff33;
+            font-size: 12px;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="logo">
+            <span class="logo-icon">⬡</span>
+            <span class="logo-text">SciExplora</span>
+        </div>
+        <div class="header-actions">
+            <button class="icon-btn" onclick="toggleLanguageModal()">🌐</button>
+            <button class="icon-btn" onclick="showScreen('settings')">⚙️</button>
+        </div>
+    </header>
+
+    <main>
+        <div id="hub" class="screen active">
+            <h2 id="hub-title">Choisissez une matière</h2>
+            <div class="grid">
+                <div class="card" onclick="showScreen('path')">
+                    <div class="icon physics">⚡</div>
+                    <div class="title" id="phys-name">Physique</div>
+                    <div class="progress-bar"><div class="progress-fill physics"></div></div>
+                </div>
+                <div class="card" onclick="showScreen('path')">
+                    <div class="icon chemistry">🧪</div>
+                    <div class="title" id="chem-name">Chimie</div>
+                    <div class="progress-bar"><div class="progress-fill chemistry"></div></div>
+                </div>
+                <div class="card" onclick="showScreen('path')">
+                    <div class="icon biology">🧬</div>
+                    <div class="title" id="bio-name">Biologie</div>
+                    <div class="progress-bar"><div class="progress-fill biology"></div></div>
+                </div>
+                <div class="card" onclick="showScreen('path')">
+                    <div class="icon maths">📐</div>
+                    <div class="title" id="math-name">Maths</div>
+                    <div class="progress-bar"><div class="progress-fill maths"></div></div>
+                </div>
+            </div>
+        </div>
+
+        <div id="path" class="screen">
+            <h2 id="path-title">Parcours</h2>
+            <div class="path-item" onclick="showScreen('video')">
+                <div class="level-badge">1</div>
+                <span class="path-title" id="p1">Flotte ou coule ?</span>
+            </div>
+            <div class="path-item" onclick="showScreen('video')">
+                <div class="level-badge">2</div>
+                <span class="path-title" id="p2">Pourquoi le ciel est bleu ?</span>
+            </div>
+            <div class="path-item" onclick="showScreen('video')">
+                <div class="level-badge">3</div>
+                <span class="path-title" id="p3">Le vélo qui tient seul</span>
+            </div>
+            <div class="path-item locked" onclick="showScreen('premium')">
+                <div class="level-badge"><span class="lock-icon">🔒</span></div>
+                <span class="path-title" id="p4">La foudre (Premium)</span>
+            </div>
+            <div class="path-item locked" onclick="showScreen('premium')">
+                <div class="level-badge"><span class="lock-icon">🔒</span></div>
+                <span class="path-title" id="p5">Loi des nœuds (Premium)</span>
+            </div>
+        </div>
+
+        <div id="video" class="screen">
+            <div style="text-align:center; padding:40px 20px;">
+                <div style="font-size:80px;">▶️</div>
+                <h3 id="video-audio">Vidéo en français</h3>
+                <p style="color:#aaa;" id="video-subs">Sous-titres : français</p>
+                <button onclick="showScreen('quiz')" style="background:#1E88E5; color:white; border:none; padding:12px 24px; border-radius:8px; margin-top:20px; font-size:16px;">🎯 Lancer le quiz</button>
+            </div>
+        </div>
+
+        <div id="quiz" class="screen">
+            <div style="text-align:center; padding:40px 20px;">
+                <div style="font-size:64px;">🧠</div>
+                <h3 id="quiz-title">Le quiz apparaîtra ici</h3>
+            </div>
+        </div>
+
+        <div id="premium" class="screen">
+            <div style="text-align:center; padding:40px 20px;">
+                <div style="font-size:64px;">⭐</div>
+                <h2 id="prem-title">Débloquez tous les phénomènes avancés</h2>
+                <button style="background:#1E88E5; color:white; border:none; padding:12px 32px; border-radius:8px; margin-top:24px; font-size:16px;" id="prem-btn">Souscrire maintenant</button>
+            </div>
+        </div>
+
+        <div id="downloads" class="screen">
+            <div style="text-align:center; padding:40px 20px;">
+                <div style="font-size:64px;">📥</div>
+                <h3 id="down-title">Aucun téléchargement</h3>
+                <p style="color:#aaa;" id="down-sub">Réservé aux abonnés Premium</p>
+            </div>
+        </div>
+
+        <div id="profile" class="screen">
+            <div class="profile-header">
+                <div class="avatar">A</div>
+                <div>
+                    <div style="font-size:20px;" id="prof-name">Ali</div>
+                    <div style="color:#aaa;" id="prof-level">🏆 Niveau global 4</div>
+                </div>
+                <div style="margin-left:auto; font-size:30px; color:#1E88E5;">⬡</div>
+            </div>
+            <h3 id="prof-path">Mon parcours</h3>
+            <div class="gauges">
+                <div class="gauge"><span>40%</span></div>
+                <div class="gauge"><span>60%</span></div>
+                <div class="gauge"><span>20%</span></div>
+                <div class="gauge"><span>80%</span></div>
+            </div>
+            <div class="branding">SciExplora<br>by Mr. Zaafouri Labs</div>
+        </div>
+
+        <div id="settings" class="screen">
+            <h2 id="set-title">Paramètres</h2>
+            <div style="margin-top:16px;">
+                <div style="display:flex; justify-content:space-between; align-items:center; background:#1B2838; padding:12px; border-radius:12px; margin-bottom:8px;">
+                    <span>🌐 Langue</span>
+                    <span id="current-lang" style="color:#aaa;">Français</span>
+                </div>
+                <div style="display:flex; justify-content:space-between; align-items:center; background:#1B2838; padding:12px; border-radius:12px; margin-bottom:8px;">
+                    <span>⏸️ Pause sur quiz</span>
+                    <input type="checkbox">
+                </div>
+                <div style="display:flex; justify-content:space-between; align-items:center; background:#1B2838; padding:12px; border-radius:12px; margin-bottom:8px;">
+                    <span>🔔 Notifications</span>
+                    <input type="checkbox" checked>
+                </div>
+                <div style="display:flex; justify-content:space-between; align-items:center; background:#1B2838; padding:12px; border-radius:12px;">
+                    <span>⭐ Abonnement</span>
+                    <span style="color:#aaa;" id="set-sub-status">Gratuit</span>
+                </div>
+                <div class="branding">SciExplora<br>by Mr. Zaafouri Labs</div>
+            </div>
+        </div>
+    </main>
+
+    <nav>
+        <div class="nav-item active" onclick="showScreen('hub')">
+            <span class="nav-icon" id="nav-hub-icon">🧭</span>
+            <span id="nav-hub-text">Matières</span>
+        </div>
+        <div class="nav-item" onclick="showScreen('path')">
+            <span class="nav-icon">📊</span>
+            <span id="nav-path-text">Parcours</span>
+        </div>
+        <div class="nav-item" onclick="showScreen('downloads')">
+            <span class="nav-icon">📥</span>
+            <span id="nav-down-text">Téléch.</span>
+        </div>
+        <div class="nav-item" onclick="showScreen('profile')">
+            <span class="nav-icon">👤</span>
+            <span id="nav-prof-text">Profil</span>
+        </div>
+    </nav>
+
+    <div id="lang-modal" class="modal">
+        <div class="modal-item" onclick="setLanguage('fr')">🇫🇷 Français</div>
+        <div class="modal-item" onclick="setLanguage('en')">🇬🇧 English</div>
+        <div class="modal-item" onclick="setLanguage('ar')">🇸🇦 العربية</div>
+    </div>
+
+    <script>
+        let currentLang = 'fr';
+        const texts = {
+            fr: {
+                hubTitle: 'Choisissez une matière',
+                phys: 'Physique', chem: 'Chimie', bio: 'Biologie', math: 'Maths',
+                pathTitle: 'Parcours',
+                p1: 'Flotte ou coule ?', p2: 'Pourquoi le ciel est bleu ?', p3: 'Le vélo qui tient seul',
+                p4: 'La foudre (Premium)', p5: 'Loi des nœuds (Premium)',
+                videoAudio: 'Vidéo en français', videoSubs: 'Sous-titres : français',
+                quizTitle: 'Le quiz apparaîtra ici',
+                premTitle: 'Débloquez tous les phénomènes avancés', premBtn: 'Souscrire maintenant',
+                downTitle: 'Aucun téléchargement', downSub: 'Réservé aux abonnés Premium',
+                profName: 'Ali', profLevel: '🏆 Niveau global 4', profPath: 'Mon parcours',
+                setTitle: 'Paramètres', currentLang: 'Français', setSubStatus: 'Gratuit',
+                navHub: 'Matières', navPath: 'Parcours', navDown: 'Téléch.', navProf: 'Profil'
+            },
+            en: {
+                hubTitle: 'Choose a subject',
+                phys: 'Physics', chem: 'Chemistry', bio: 'Biology', math: 'Maths',
+                pathTitle: 'Path',
+                p1: 'Float or sink?', p2: 'Why is the sky blue?', p3: 'The bike that stands alone',
+                p4: 'Lightning (Premium)', p5: 'Node law (Premium)',
+                videoAudio: 'Video in English', videoSubs: 'Subtitles: English',
+                quizTitle: 'Quiz will appear here',
+                premTitle: 'Unlock all advanced phenomena', premBtn: 'Subscribe now',
+                downTitle: 'No downloads', downSub: 'Premium feature',
+                profName: 'Ali', profLevel: '🏆 Global level 4', profPath: 'My progress',
+                setTitle: 'Settings', currentLang: 'English', setSubStatus: 'Free',
+                navHub: 'Subjects', navPath: 'Path', navDown: 'Downloads', navProf: 'Profile'
+            },
+            ar: {
+                hubTitle: 'اختر مادة',
+                phys: 'فيزياء', chem: 'كيمياء', bio: 'أحياء', math: 'رياضيات',
+                pathTitle: 'مسار',
+                p1: 'يطفو أم يغرق؟', p2: 'لماذا السماء زرقاء؟', p3: 'الدراجة التي تقف وحدها',
+                p4: 'البرق (مميزة)', p5: 'قانون العقد (مميزة)',
+                videoAudio: 'الفيديو بالعربية', videoSubs: 'الترجمة: العربية',
+                quizTitle: 'سيظهر الاختبار هنا',
+                premTitle: 'افتح جميع الظواهر المتقدمة', premBtn: 'اشترك الآن',
+                downTitle: 'لا توجد تنزيلات', downSub: 'ميزة مميزة',
+                profName: 'علي', profLevel: '🏆 المستوى العالمي 4', profPath: 'تقدمي',
+                setTitle: 'الإعدادات', currentLang: 'العربية', setSubStatus: 'مجاني',
+                navHub: 'مواد', navPath: 'مسار', navDown: 'تنزيلات', navProf: 'حساب'
+            }
+        };
+
+        function showScreen(id) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+            const navMap = { hub:0, path:1, downloads:2, profile:3, video:1, quiz:1, premium:1, settings:null };
+            if (navMap[id] !== null && navMap[id] !== undefined) {
+                document.querySelectorAll('.nav-item')[navMap[id]].classList.add('active');
+            }
+        }
+
+        function toggleLanguageModal() {
+            document.getElementById('lang-modal').classList.toggle('active');
+        }
+
+        function setLanguage(lang) {
+            currentLang = lang;
+            document.getElementById('lang-modal').classList.remove('active');
+            const t = texts[lang];
+            document.getElementById('hub-title').innerText = t.hubTitle;
+            document.getElementById('phys-name').innerText = t.phys;
+            document.getElementById('chem-name').innerText = t.chem;
+            document.getElementById('bio-name').innerText = t.bio;
+            document.getElementById('math-name').innerText = t.math;
+            document.getElementById('path-title').innerText = t.pathTitle;
+            document.getElementById('p1').innerText = t.p1;
+            document.getElementById('p2').innerText = t.p2;
+            document.getElementById('p3').innerText = t.p3;
+            document.getElementById('p4').innerText = t.p4;
+            document.getElementById('p5').innerText = t.p5;
+            document.getElementById('video-audio').innerText = t.videoAudio;
+            document.getElementById('video-subs').innerText = t.videoSubs;
+            document.getElementById('quiz-title').innerText = t.quizTitle;
+            document.getElementById('prem-title').innerText = t.premTitle;
+            document.getElementById('prem-btn').innerText = t.premBtn;
+            document.getElementById('down-title').innerText = t.downTitle;
+            document.getElementById('down-sub').innerText = t.downSub;
+            document.getElementById('prof-name').innerText = t.profName;
+            document.getElementById('prof-level').innerText = t.profLevel;
+            document.getElementById('prof-path').innerText = t.profPath;
+            document.getElementById('set-title').innerText = t.setTitle;
+            document.getElementById('current-lang').innerText = t.currentLang;
+            document.getElementById('set-sub-status').innerText = t.setSubStatus;
+            document.getElementById('nav-hub-text').innerText = t.navHub;
+            document.getElementById('nav-path-text').innerText = t.navPath;
+            document.getElementById('nav-down-text').innerText = t.navDown;
+            document.getElementById('nav-prof-text').innerText = t.navProf;
+            if (lang === 'ar') {
+                document.body.style.direction = 'rtl';
+            } else {
+                document.body.style.direction = 'ltr';
+            }
+        }
+
+        window.onclick = function(event) {
+            if (event.target == document.getElementById('lang-modal')) {
+                document.getElementById('lang-modal').classList.remove('active');
+            }
+        }
+    </script>
+</body>
+</html>
